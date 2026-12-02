@@ -1,0 +1,25 @@
+CREATE TABLE "User" (
+  "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "username" TEXT NOT NULL, "name" TEXT NOT NULL, "passwordHash" TEXT NOT NULL,
+  "role" TEXT NOT NULL DEFAULT 'STUDENT' CHECK ("role" IN ('ADMIN','STUDENT'))
+);
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
+CREATE TABLE "Event" (
+  "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "title" TEXT NOT NULL,
+  "category" TEXT NOT NULL, "venue" TEXT NOT NULL, "description" TEXT NOT NULL,
+  "startsAt" DATETIME NOT NULL, "deadline" DATETIME NOT NULL,
+  "capacity" INTEGER NOT NULL CHECK ("capacity" > 0), "ownerId" INTEGER NOT NULL,
+  FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE TABLE "Registration" (
+  "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "userId" INTEGER NOT NULL,
+  "eventId" INTEGER NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY ("eventId") REFERENCES "Event"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX "Registration_userId_eventId_key" ON "Registration"("userId","eventId");
+CREATE INDEX "Registration_eventId_idx" ON "Registration"("eventId");
+CREATE TABLE "Session" (
+  "digest" TEXT NOT NULL PRIMARY KEY, "userId" INTEGER NOT NULL, "expiresAt" DATETIME NOT NULL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
