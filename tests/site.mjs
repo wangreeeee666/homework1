@@ -132,6 +132,21 @@ try {
     await page(new URL(created.headers.get("location")).pathname),
     /测试讲座/,
   );
+  const emptyId = new URL(created.headers.get("location")).pathname.split("/").pop();
+  const deletion = { id: "1", confirmed: "yes" };
+  assert.equal(new URL((await post("delete", deletion)).headers.get("location")).pathname, "/login");
+  assert.equal((await post("delete", deletion, student)).status, 403);
+  assert.equal((await post("delete", { id: "1" }, admin)).status, 400);
+  const confirmation = await page("/admin?event=1&confirm=delete", admin);
+  assert.match(confirmation, /确认删除/);
+  assert.match(confirmation, /href="\/admin\?event=1">取消</);
+  assert.match(await page("/admin?event=1", admin), /周同学/);
+  assert.equal(responseMessage(await post("delete", { ...deletion, id: emptyId }, admin)), "活动已删除");
+  assert.match(await page("/mine", peer), photo);
+  assert.equal(responseMessage(await post("delete", deletion, admin)), "活动已删除");
+  assert.doesNotMatch(await page("/mine", peer), photo);
+  assert.doesNotMatch(await page("/"), photo);
+  assert.equal(responseMessage(await post("delete", deletion, admin)), "活动已不存在");
   await post("logout", {}, student);
   assert.equal(
     new URL((await post("join", { id: "1" }, student)).headers.get("location"))
