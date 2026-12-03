@@ -7,7 +7,7 @@ import { Notice } from "../ui";
 export default async function Admin({
   searchParams,
 }: {
-  searchParams: Promise<{ event?: string; msg?: string }>;
+  searchParams: Promise<{ event?: string; msg?: string; confirm?: string }>;
 }) {
   const user = await currentUser();
   if (!user) redirect("/login");
@@ -98,6 +98,18 @@ export default async function Admin({
             </ul>
           ) : (
             <p>暂无报名</p>
+          )}
+          {selected && (
+            query.confirm === "delete" && query.event === String(selected.id) ? (
+              <form method="post" action="/do/delete" className="fields">
+                <input type="hidden" name="id" value={selected.id} />
+                <p>确定删除「{selected.title}」吗？活动及其报名记录将一并删除。当前报名人数：{roster.length}。</p>
+                <Link href={"/admin?event=" + selected.id}>取消</Link>
+                <button name="confirmed" value="yes">确认删除</button>
+              </form>
+            ) : (
+              <Link href={"/admin?event=" + selected.id + "&confirm=delete"}>删除活动</Link>
+            )
           )}
         </aside>
       </div>
