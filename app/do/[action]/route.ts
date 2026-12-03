@@ -59,6 +59,17 @@ export async function POST(
     });
     return go("/events/" + event.id, "活动已发布");
   }
+  if (action === "delete") {
+    if (user.role !== "ADMIN")
+      return new Response("仅管理员可删除活动", { status: 403 });
+    if (!Number.isSafeInteger(id) || id < 1 || form.get("confirmed") !== "yes")
+      return new Response("请先选择并确认要删除的活动", { status: 400 });
+    const [, event] = await db.$transaction([
+      db.registration.deleteMany({ where: { eventId: id } }),
+      db.event.deleteMany({ where: { id } }),
+    ]);
+    return go("/admin", event.count ? "活动已删除" : "活动已不存在");
+  }
   if (!["join", "cancel"].includes(action))
     return new Response("操作不存在", { status: 404 });
   if (user.role !== "STUDENT")
